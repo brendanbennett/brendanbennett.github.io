@@ -4,18 +4,29 @@ Reference document for brendanbennett.github.io. Use these tokens to keep relate
 
 ## Colour Palette
 
-The site uses a single **dark theme** with a green-tinted palette. No light mode.
+The site uses a single **dark theme** with a green-tinted palette, paired with a light sage sidebar. No light mode.
 
 | Token | Hex | Usage |
 |-------|-----|-------|
 | `--bg` | `#111a14` | Main background |
-| `--bg-sidebar` | `#0d140f` | Sidebar / secondary background |
+| `--bg-sidebar` | `#dde7de` | Light sidebar background |
 | `--surface` | `#182119` | Raised surfaces, cards |
 | `--text` | `#c8d5cb` | Body text |
 | `--text-muted` | `#7a8f7e` | Secondary / caption text |
 | `--accent` | `#5a9e6f` | Links, primary accent |
 | `--accent-dim` | `#3d6b4a` | Dimmed accent, secondary elements |
 | `--border` | `#243328` | Borders and dividers |
+
+**Inside the sidebar** these tokens are re-mapped for the light background:
+
+| Token | Hex |
+|-------|-----|
+| `--surface` | `#cbdacd` |
+| `--text` | `#1b2a20` |
+| `--text-muted` | `#435548` |
+| `--accent` | `#22613a` |
+| `--accent-dim` | `#3d7a52` |
+| `--border` | `#b4c7b8` |
 
 **Additional values:**
 
@@ -64,6 +75,7 @@ Inter: 300, 400, 500, 600
 | Element | Radius |
 |---------|--------|
 | Buttons, tags | `12px` |
+| Sidebar tabs | `12px 0 0 12px` (`12px` on mobile) |
 | Avatars | `50%` (circle) |
 | Inline code | `3px` |
 
@@ -75,16 +87,16 @@ None. The design is flat throughout.
 
 ## Transitions
 
-Standard transition: `0.15s ease` on hover states (links, nav items, buttons).
+Standard transition: `0.15s ease` on hover states (links, buttons). Sidebar tabs peek `2em` (80% of their height) out from the right edge on hover (fully out when current) over `0.4s cubic-bezier(0.22, 1, 0.36, 1)` on desktop; instant on mobile and with reduced motion. On navigation the new tab opens to full width while the old one collapses.
 
 ## Spacing
 
 | Context | Value |
 |---------|-------|
-| Sidebar width | `220px` |
+| Sidebar width | `220px` (fixed on desktop; content scrolls) |
 | Main content padding | `3rem 4rem` |
 | Section gap | `1.25rem – 2.5rem` |
-| Nav gap | `0.25rem` |
+| Nav gap | `0` (`0.1rem` on mobile) |
 | Nav link padding | `0.5rem 0.75rem` |
 | List item gap | `0.75rem` |
 

@@ -41,8 +41,43 @@ const navItems = [
             </a>
           ))}
         </nav>
+        <script is:inline>
+          // Pages load in full, so CSS can't transition between them. Remember the
+          // last selected tab, then open the new one and collapse the old one.
+          (() => {
+            const links = [...document.querySelectorAll('.nav-link')];
+            const current = links.find((l) => l.classList.contains('active'));
+            const slide = (link, from, to) => {
+              if (!link) return;
+              // Share the hover timing from the CSS (0s on mobile and reduced motion)
+              const css = getComputedStyle(link, '::before');
+              link.animate(
+                { transform: [from, to] },
+                {
+                  duration: parseFloat(css.transitionDuration) * 1000,
+                  easing: css.transitionTimingFunction,
+                  pseudoElement: '::before',
+                }
+              );
+            };
+            const run = () => {
+              const href = current?.getAttribute('href') ?? '';
+              let last = null;
+              try {
+                last = sessionStorage.getItem('nav-tab');
+                sessionStorage.setItem('nav-tab', href);
+              } catch {}
+              if (last === null || last === href) return;
+              slide(current, 'translateX(calc(100% - 2em))', 'translateX(0)');
+              slide(links.find((l) => l.getAttribute('href') === last), 'translateX(0)', 'translateX(100%)');
+            };
+            run();
+            // Back/forward can restore a page without re-running this script
+            addEventListener('pageshow', (e) => e.persisted && run());
+          })();
+        </script>
         <div class="info-card">
-          <img src="/images/headshot.png" alt="Brendan Bennett" class="headshot" />
+          <img src="/images/headshot.jpg" alt="Brendan Bennett" class="headshot" />
           <div class="info-links">
             <a href="https://www.manchester.ac.uk" target="_blank" class="info-link">
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -81,7 +116,7 @@ const navItems = [
 
   :root {
     --bg: #111a14;
-    --bg-sidebar: #0d140f;
+    --bg-sidebar: #dde7de;
     --surface: #182119;
     --text: #c8d5cb;
     --text-muted: #7a8f7e;
@@ -137,10 +172,17 @@ const navItems = [
   }
 
   .sidebar {
+    /* Light panel: re-map the shared tokens for everything inside it */
+    --surface: #cbdacd;
+    --text: #1b2a20;
+    --text-muted: #435548;
+    --accent: #22613a;
+    --accent-dim: #3d7a52;
+    --border: #b4c7b8;
+
     width: 220px;
     flex-shrink: 0;
     background: var(--bg-sidebar);
-    border-right: 1px solid var(--border);
     padding: 2.5rem 1.25rem;
     display: flex;
     flex-direction: column;
@@ -149,6 +191,7 @@ const navItems = [
     top: 0;
     left: 0;
     bottom: 0;
+    overflow-y: auto;
   }
 
   .site-name {
@@ -160,13 +203,14 @@ const navItems = [
   }
 
   .site-name:hover {
-    color: #7ec492;
+    color: var(--accent-dim);
   }
 
   nav {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    /* Cancel the sidebar padding so the tabs reach its right edge */
+    margin-right: -1.25rem;
   }
 
   .nav-link {
@@ -175,19 +219,49 @@ const navItems = [
     font-weight: 400;
     color: var(--text-muted);
     padding: 0.5rem 0.75rem;
-    border-radius: 12px;
-    transition: color 0.15s ease, background 0.15s ease;
+    border-radius: 12px 0 0 12px;
     letter-spacing: 0.01em;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  /* The tab itself: parked past the right edge, slides out on hover */
+  .nav-link::before {
+    content: '';
+    position: absolute;
+    inset: 2px 0; /* visual gap only; hover areas still touch */
+    z-index: -1;
+    background: var(--surface);
+    border-radius: inherit;
+    transform: translateX(100%);
+    /* Quick start, soft landing. The nav script reuses this timing. */
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Peek out by 2em (80% of the tab's height) on hover; only the current
+     page's tab is fully out */
+  .nav-link:hover::before,
+  .nav-link:focus-visible::before {
+    transform: translateX(calc(100% - 2em));
+  }
+
+  .nav-link.active::before {
+    transform: none;
   }
 
   .nav-link:hover {
     color: var(--text);
-    background: var(--surface);
   }
 
   .nav-link.active {
     color: var(--accent);
-    background: var(--surface);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-link::before {
+      transition: none;
+    }
   }
 
   main {
@@ -257,7 +331,6 @@ const navItems = [
       align-items: center;
       padding: 1rem 1.5rem;
       gap: 1.5rem;
-      border-right: none;
       border-bottom: 1px solid var(--border);
     }
 
@@ -265,13 +338,23 @@ const navItems = [
       flex-direction: row;
       gap: 0.1rem;
       flex-wrap: nowrap;
+      margin-right: 0;
     }
 
     .nav-link {
       font-size: 0.8rem;
       padding: 0.4rem 0.5rem;
       white-space: nowrap;
+      border-radius: 12px;
+    }
+
+    .nav-link::before {
       transition: none;
+    }
+
+    .nav-link:hover::before,
+    .nav-link:focus-visible::before {
+      transform: none;
     }
 
 
