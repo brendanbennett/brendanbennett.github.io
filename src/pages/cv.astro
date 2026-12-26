@@ -173,7 +173,7 @@ import GitHubLink from "../components/GitHubLink.astro";
     </article> -->
   </section>
 
-  <section class="cv-section">
+  <!-- <section class="cv-section">
     <h2>Skills</h2>
     <dl>
       <dt>Topics</dt>
@@ -185,7 +185,7 @@ import GitHubLink from "../components/GitHubLink.astro";
       <dt>Basic</dt>
       <dd>C, C++</dd>
     </dl>
-  </section>
+  </section> -->
 
   <section class="cv-section">
     <h2>Achievements</h2>
@@ -256,6 +256,18 @@ import GitHubLink from "../components/GitHubLink.astro";
 
   .cv-org {
     font-style: italic;
+  }
+
+  /* Round-headed map pin before each location */
+  .cv-org::before {
+    content: '';
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    margin: 0 2px 0 2.8px; /* centres the pin between the left edge and the text */
+    vertical-align: -0.33px;
+    background: var(--soft);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='7.5' r='6.5'/%3E%3Cpath d='M12 12v10.5' stroke='%23000' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
   }
 
   ul {
