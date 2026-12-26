@@ -60,7 +60,10 @@ Inter: 300, 400, 500, 600
 | Body | sans | 1rem (16px) | 300 | 1.7 |
 | Prose (articles) | serif | 1.05rem | 400 | 1.8 |
 | Nav links | sans | 0.9rem | 400 | — |
-| Section headers (CV) | sans | 1.3rem | 600 | — |
+| CV name (h1) | serif | 1.75rem | 700 | 1.3 |
+| CV section headers | serif | 1.05rem | 400 | 1.3 |
+| CV entry titles | serif | 0.9rem | 700 | 1.3 |
+| CV text | serif | 0.85rem | 400 | 1.6 |
 | Date stamps | sans | 0.8rem | 400 | — |
 | Subtitle / intro | serif | 1.1rem | 400 | — |
 
@@ -68,7 +71,7 @@ Inter: 300, 400, 500, 600
 
 - Site name: `0.02em`
 - Nav links: `0.01em`
-- Section headers / date stamps: `0.05em`
+- Date stamps: `0.05em`
 
 ## Borders and Radii
 
@@ -115,9 +118,10 @@ Single breakpoint at **768px**:
 
 ## Lists
 
-- No bullets; custom marker `">"` in `var(--accent-dim)`
-- Padding-left: `1rem`
+- Standard bullets
+- Padding-left: `1.1rem` (CV)
 
 ## Icons
 
 - Size: `14px × 14px` inline SVGs
+- GitHub link button (`GitHubLink.astro`): `#2f4236` fill, no border; `16px` logo with an even `3px` margin inside the rounded left end, then a `10px` arrow; hover fill `var(--accent-dim)`
