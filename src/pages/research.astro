@@ -4,9 +4,27 @@ import Base from '../layouts/Base.astro';
 
 <Base title="Research — Brendan Bennett">
   <h1>Research</h1>
-  <p class="intro">Ongoing and past research interests.</p>
+  <p class="intro">Ongoing and past research interests</p>
 
   <article class="entry">
+    <h2>Learned methods for KV cache eviction</h2>
+    <p>
+      Key-Value (KV) cache optimises inference in transformer models by reusing some previous tokens' embeddings at the expense of memory. 
+      Not all tokens are equally important, so you can delete (evict) many and keep good performance. 
+      This allows for longer horizons with the same memory footprint.
+      Choosing which tokens to evict is a very active area of research.
+      Benchmarking methods is difficult; results on synthetic datasets don't always translate to real world performance.
+    </p>
+    <p>Background and current papers include:</p>
+    <ol>
+      <li><a href="https://arxiv.org/abs/2404.14469">SnapKV</a> - April 2024, Li et al.</li>
+      <li><a href="https://arxiv.org/abs/2504.15364">KeyDiff</a> - April 2025, Park et al.</li>
+      <li><a href="https://arxiv.org/abs/2505.23416">KVzip</a> - May 2025, Kim et al.</li>
+      <li><a href="https://arxiv.org/abs/2601.07891">KVzap</a> - January 2026, Jegou and Jeblick</li>
+      <li><a href="https://arxiv.org/abs/2602.10238">KVP</a> - February 2026, Moschella, Manduchi and Sener</li>
+      <li><a href="https://arxiv.org/abs/2610.03198">KV<sup>2</sup></a> - October 2026, Wesch, Liu and Niehues</li>
+    </ol>
+
     <h2>Tree search in LLMs</h2>
     <p>
       Following <a href="https://github.com/THUDM/TreeRL">TreeRL</a>, testing performance of different branching criteria when building tree shaped rollouts.
@@ -35,5 +53,10 @@ import Base from '../layouts/Base.astro';
   .entry h2 {
     margin-top: 0;
     font-size: 1.25rem;
+  }
+
+  .entry ol {
+    padding-left: 2.5rem;
+    margin-bottom: 2rem;
   }
 </style>
