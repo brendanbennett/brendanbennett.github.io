@@ -81,7 +81,7 @@ const navItems = [
 
   :root {
     --bg: #111a14;
-    --bg-sidebar: #0d140f;
+    --bg-sidebar: #dde7de;
     --surface: #182119;
     --text: #c8d5cb;
     --text-muted: #7a8f7e;
@@ -137,6 +137,14 @@ const navItems = [
   }
 
   .sidebar {
+    /* Light panel: re-map the shared tokens for everything inside it */
+    --surface: #cbdacd;
+    --text: #1b2a20;
+    --text-muted: #435548;
+    --accent: #22613a;
+    --accent-dim: #3d7a52;
+    --border: #b4c7b8;
+
     width: 220px;
     flex-shrink: 0;
     background: var(--bg-sidebar);
@@ -149,6 +157,7 @@ const navItems = [
     top: 0;
     left: 0;
     bottom: 0;
+    overflow-y: auto;
   }
 
   .site-name {
@@ -160,7 +169,7 @@ const navItems = [
   }
 
   .site-name:hover {
-    color: #7ec492;
+    color: var(--accent-dim);
   }
 
   nav {

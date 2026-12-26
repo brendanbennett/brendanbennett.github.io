@@ -4,18 +4,29 @@ Reference document for brendanbennett.github.io. Use these tokens to keep relate
 
 ## Colour Palette
 
-The site uses a single **dark theme** with a green-tinted palette. No light mode.
+The site uses a single **dark theme** with a green-tinted palette, paired with a light sage sidebar. No light mode.
 
 | Token | Hex | Usage |
 |-------|-----|-------|
 | `--bg` | `#111a14` | Main background |
-| `--bg-sidebar` | `#0d140f` | Sidebar / secondary background |
+| `--bg-sidebar` | `#dde7de` | Light sidebar background |
 | `--surface` | `#182119` | Raised surfaces, cards |
 | `--text` | `#c8d5cb` | Body text |
 | `--text-muted` | `#7a8f7e` | Secondary / caption text |
 | `--accent` | `#5a9e6f` | Links, primary accent |
 | `--accent-dim` | `#3d6b4a` | Dimmed accent, secondary elements |
 | `--border` | `#243328` | Borders and dividers |
+
+**Inside the sidebar** these tokens are re-mapped for the light background:
+
+| Token | Hex |
+|-------|-----|
+| `--surface` | `#cbdacd` |
+| `--text` | `#1b2a20` |
+| `--text-muted` | `#435548` |
+| `--accent` | `#22613a` |
+| `--accent-dim` | `#3d7a52` |
+| `--border` | `#b4c7b8` |
 
 **Additional values:**
 
@@ -81,7 +92,7 @@ Standard transition: `0.15s ease` on hover states (links, nav items, buttons).
 
 | Context | Value |
 |---------|-------|
-| Sidebar width | `220px` |
+| Sidebar width | `220px` (fixed on desktop; content scrolls) |
 | Main content padding | `3rem 4rem` |
 | Section gap | `1.25rem – 2.5rem` |
 | Nav gap | `0.25rem` |
