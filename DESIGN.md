@@ -75,6 +75,7 @@ Inter: 300, 400, 500, 600
 | Element | Radius |
 |---------|--------|
 | Buttons, tags | `12px` |
+| Sidebar tabs | `12px 0 0 12px` (`12px` on mobile) |
 | Avatars | `50%` (circle) |
 | Inline code | `3px` |
 
@@ -86,7 +87,7 @@ None. The design is flat throughout.
 
 ## Transitions
 
-Standard transition: `0.15s ease` on hover states (links, nav items, buttons).
+Standard transition: `0.15s ease` on hover states (links, buttons). Sidebar tabs peek `2em` (80% of their height) out from the right edge on hover (fully out when current) over `0.4s cubic-bezier(0.22, 1, 0.36, 1)` on desktop; instant on mobile and with reduced motion. On navigation the new tab opens to full width while the old one collapses.
 
 ## Spacing
 
@@ -95,7 +96,7 @@ Standard transition: `0.15s ease` on hover states (links, nav items, buttons).
 | Sidebar width | `220px` (fixed on desktop; content scrolls) |
 | Main content padding | `3rem 4rem` |
 | Section gap | `1.25rem – 2.5rem` |
-| Nav gap | `0.25rem` |
+| Nav gap | `0` (`0.1rem` on mobile) |
 | Nav link padding | `0.5rem 0.75rem` |
 | List item gap | `0.75rem` |
 
