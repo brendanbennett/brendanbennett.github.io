@@ -39,6 +39,7 @@ import Base from '../layouts/Base.astro';
     font-family: var(--font-serif);
     font-style: italic;
     color: var(--text-muted);
+    font-size: 1.1rem;
     margin-bottom: 2rem;
   }
 
@@ -47,13 +48,17 @@ import Base from '../layouts/Base.astro';
     border-bottom: 1px solid var(--border);
   }
 
+  /* The intro's margin already sets this gap, as on the homepage */
+  .entry:first-of-type {
+    padding-top: 0;
+  }
+
   .entry:last-child {
     border-bottom: none;
   }
 
   .entry h2 {
     margin-top: 0;
-    font-size: 1.25rem;
   }
 
   .entry ol {
