@@ -75,7 +75,7 @@ Inter: 300, 400, 500, 600
 | Element | Radius |
 |---------|--------|
 | Buttons, tags | `12px` |
-| Sidebar tabs | `12px 0 0 12px` (`12px` on mobile) |
+| Sidebar tabs | `12px 0 0 12px` (`12px 12px 0 0` on mobile) |
 | Avatars | `50%` (circle) |
 | Inline code | `3px` |
 
@@ -96,7 +96,7 @@ Standard transition: `0.15s ease` on hover states (links, buttons). Sidebar tabs
 | Sidebar width | `220px` (fixed on desktop; content scrolls) |
 | Main content padding | `3rem 4rem` |
 | Section gap | `1.25rem – 2.5rem` |
-| Nav gap | `0` (`0.1rem` on mobile) |
+| Nav gap | `0` |
 | Nav link padding | `0.5rem 0.75rem` |
 | List item gap | `0.75rem` |
 
@@ -105,6 +105,7 @@ Standard transition: `0.15s ease` on hover states (links, buttons). Sidebar tabs
 Single breakpoint at **768px**:
 
 - Layout switches from sidebar + content row to stacked column
+- Nav becomes folder tabs along the bottom of the top bar; the current tab is filled with `--bg` so it opens into the page, with `#dce8df` text and `10px` curves at its base
 - Main content padding reduces to `2rem 1.5rem`
 
 ## Links

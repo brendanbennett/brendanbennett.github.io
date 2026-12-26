@@ -328,35 +328,58 @@ const navItems = [
       position: static;
       width: 100%;
       flex-direction: row;
-      align-items: center;
-      padding: 1rem 1.5rem;
-      gap: 1.5rem;
-      border-bottom: 1px solid var(--border);
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0.625rem 1rem 0 1.5rem;
+      gap: 0.75rem;
+      overflow: visible;
+    }
+
+    .site-name {
+      padding-bottom: 0.3rem;
     }
 
     nav {
       flex-direction: row;
-      gap: 0.1rem;
-      flex-wrap: nowrap;
       margin-right: 0;
     }
 
+    /* Folder tabs: the current one takes the page colour and opens into it */
     .nav-link {
-      font-size: 0.8rem;
-      padding: 0.4rem 0.5rem;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      padding: 0.6875rem clamp(0.5rem, 3.5vw, 0.875rem);
       white-space: nowrap;
-      border-radius: 12px;
+      border-radius: 12px 12px 0 0;
+      overflow: visible;
     }
 
     .nav-link::before {
+      display: none;
+      inset: 0;
+      background: var(--bg);
       transition: none;
     }
 
-    .nav-link:hover::before,
-    .nav-link:focus-visible::before {
-      transform: none;
+    .nav-link.active {
+      color: #dce8df;
     }
 
+    .nav-link.active::before {
+      display: block;
+    }
+
+    /* Curves where the tab meets the page */
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      inset: auto -10px 0;
+      height: 10px;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 0 0, transparent 9.5px, var(--bg) 10px) left / 10px 10px no-repeat,
+        radial-gradient(circle at 100% 0, transparent 9.5px, var(--bg) 10px) right / 10px 10px no-repeat;
+    }
 
     .info-card {
       display: none;
