@@ -43,7 +43,7 @@ The site uses a single **dark theme** with a green-tinted palette, paired with a
 | Content / headings | Libre Baskerville, Georgia, serif | `--font-serif` |
 | UI / navigation | Inter, system-ui, sans-serif | `--font-sans` |
 
-Google Fonts import:
+Self-hosted in `public/fonts` (variable, Latin subset), preloaded in `Base.astro`:
 
 ```
 Libre Baskerville: 400, 400 italic, 700
