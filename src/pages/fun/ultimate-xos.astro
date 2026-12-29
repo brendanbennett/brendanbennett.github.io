@@ -1,0 +1,383 @@
+---
+import Base from '../../layouts/Base.astro';
+import GitHubLink from '../../components/GitHubLink.astro';
+
+// Cells are numbered across the whole board, but laid out by small board
+const boards = Array.from({ length: 9 }, (_, b) =>
+  Array.from({ length: 9 }, (_, c) => {
+    const x = 3 * (b % 3) + (c % 3);
+    const y = 3 * Math.floor(b / 3) + Math.floor(c / 3);
+    return x + 9 * y;
+  })
+);
+---
+
+<Base title="Ultimate Noughts and Crosses — Brendan Bennett">
+  <h1>
+    Ultimate Noughts and Crosses
+    <GitHubLink href="https://github.com/brendanbennett/ultimate-xos-rust" project="AlphaZero Implementation in Rust" />
+  </h1>
+  <p>
+    Win three small boards in a row. The cell you pick decides which small board your opponent has
+    to play in next. If that board is already won or full, they can play anywhere.
+  </p>
+
+  <div class="game" id="game">
+    <div class="controls">
+      <fieldset>
+        <legend>Play as</legend>
+        <label><input type="radio" name="side" value="1" checked /><span>X (first)</span></label>
+        <label><input type="radio" name="side" value="2" /><span>O</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Bot</legend>
+        <label><input type="radio" name="level" value="5" /><span>Easy</span></label>
+        <label><input type="radio" name="level" value="50" checked /><span>Medium</span></label>
+        <label><input type="radio" name="level" value="2000" /><span>Hard</span></label>
+      </fieldset>
+    </div>
+
+    <p class="status" id="status" role="status">Loading the bot…</p>
+
+    <div class="board" id="board">
+      {boards.map((cells, b) => (
+        <div class="small" role="group" aria-label={`Board ${b + 1}`}>
+          {cells.map((cell) => (
+            <button type="button" class="cell" data-cell={cell} aria-disabled="true" tabindex="-1" />
+          ))}
+        </div>
+      ))}
+    </div>
+
+    <div class="actions">
+      <button type="button" class="action" id="undo" disabled>Undo</button>
+      <button type="button" class="action" id="new-game" disabled>New game</button>
+    </div>
+  </div>
+
+  <p class="about">
+    The bot is a small neural network that learned by playing itself, guided by a tree search. Both
+    are written in Rust and run in your browser. Harder levels search further ahead.
+  </p>
+</Base>
+
+<script>
+  import type { Reply, Request } from '../../ultimate-xos/worker';
+
+  const X_TO_MOVE = 1;
+  const O_TO_MOVE = 2;
+  const DRAW = 5;
+  /** The bot varies its first moves, so that games differ */
+  const VARIED_MOVES = 2;
+  /** The bot is too quick to follow otherwise */
+  const BOT_DELAY = 450;
+
+  const status = document.querySelector<HTMLElement>('#status')!;
+  const board = document.querySelector<HTMLElement>('#board')!;
+  const undo = document.querySelector<HTMLButtonElement>('#undo')!;
+  const newGame = document.querySelector<HTMLButtonElement>('#new-game')!;
+  const smalls = [...board.querySelectorAll<HTMLElement>('.small')];
+  const cells = [...board.querySelectorAll<HTMLButtonElement>('.cell')].sort(
+    (a, b) => Number(a.dataset.cell) - Number(b.dataset.cell)
+  );
+  const choice = (name: string) =>
+    Number(document.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)!.value);
+
+  let moves: number[] = [];
+  let human = 1;
+  let failed = false;
+  let latest = 0;
+  let pending: ((reply: Reply) => void) | undefined;
+
+  const worker = new Worker(new URL('../../ultimate-xos/worker.ts', import.meta.url), {
+    type: 'module',
+  });
+  worker.addEventListener('message', ({ data }: MessageEvent<Reply>) => {
+    // Undo or a new game may have overtaken this
+    if (data.id === latest) pending?.(data);
+  });
+  worker.addEventListener('error', () => {
+    failed = true;
+    latest++;
+    lock();
+    undo.disabled = newGame.disabled = true;
+    status.textContent = "The bot didn't load. Try refreshing the page.";
+  });
+
+  function ask(request: Omit<Request, 'id'>, then: (reply: Reply) => void) {
+    pending = then;
+    worker.postMessage({ id: ++latest, ...request } satisfies Request);
+  }
+
+  function lock() {
+    for (const cell of cells) setPlayable(cell, false);
+    for (const small of smalls) small.classList.remove('target');
+  }
+
+  function setPlayable(cell: HTMLButtonElement, playable: boolean) {
+    // Not `disabled`, which would lose the keyboard focus after every move
+    cell.setAttribute('aria-disabled', String(!playable));
+    cell.tabIndex = playable ? 0 : -1;
+  }
+
+  function show(state: Uint8Array) {
+    const turn = state[171];
+    const over = turn > O_TO_MOVE;
+    const yours = turn === human;
+    cells.forEach((cell, i) => {
+      const player = state[i];
+      const legal = state[81 + i] === 1;
+      cell.dataset.player = String(player);
+      cell.classList.toggle('last', state[172] === i);
+      setPlayable(cell, legal && yours);
+      const place = `row ${Math.floor(i / 9) + 1}, column ${(i % 9) + 1}`;
+      cell.setAttribute('aria-label', `${place}, ${['empty', 'X', 'O'][player]}`);
+    });
+    smalls.forEach((small, b) => {
+      const winner = state[162 + b];
+      small.dataset.winner = String(winner);
+      small.setAttribute(
+        'aria-label',
+        `Board ${b + 1}${winner ? `, won by ${winner === 1 ? 'X' : 'O'}` : ''}`
+      );
+      const inside = [...small.querySelectorAll<HTMLElement>('.cell')];
+      small.classList.toggle(
+        'target',
+        inside.some((cell) => state[81 + Number(cell.dataset.cell)] === 1)
+      );
+    });
+
+    if (turn === DRAW) status.textContent = "It's a draw.";
+    else if (over) status.textContent = turn - 2 === human ? 'You win!' : 'The bot wins.';
+    else status.textContent = yours ? 'Your turn' : 'The bot is thinking…';
+    undo.disabled = moves.length < (human === 1 ? 1 : 2);
+    newGame.disabled = false;
+  }
+
+  /** Shows the position, then lets the bot play if it's its turn. */
+  function update() {
+    ask({ moves }, ({ state }) => {
+      show(state);
+      const bot = human === 1 ? O_TO_MOVE : X_TO_MOVE;
+      if (state[171] !== bot) return;
+      const shown = performance.now();
+      ask(
+        { moves, steps: choice('level'), vary: moves.length < 2 * VARIED_MOVES },
+        (reply) => {
+          const id = latest;
+          setTimeout(() => {
+            if (id !== latest) return;
+            moves = reply.moves;
+            show(reply.state);
+          }, BOT_DELAY - (performance.now() - shown));
+        }
+      );
+    });
+  }
+
+  function start() {
+    if (failed) return;
+    moves = [];
+    human = choice('side');
+    lock();
+    update();
+  }
+
+  board.addEventListener('click', (event) => {
+    const cell = (event.target as HTMLElement).closest<HTMLButtonElement>('.cell');
+    if (!cell || cell.getAttribute('aria-disabled') === 'true') return;
+    lock();
+    moves = [...moves, Number(cell.dataset.cell)];
+    update();
+  });
+
+  undo.addEventListener('click', () => {
+    // Back to before your last move. X plays on even moves.
+    const yourParity = human - 1;
+    let length = moves.length - 1;
+    while (length % 2 !== yourParity) length--;
+    moves = moves.slice(0, length);
+    lock();
+    update();
+  });
+
+  newGame.addEventListener('click', start);
+  document
+    .querySelectorAll('input[name="side"]')
+    .forEach((input) => input.addEventListener('change', start));
+
+  start();
+</script>
+
+<style>
+  .game {
+    --x: #7ec492;
+    --o: #e0a458;
+    --mark-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E");
+    --mark-o: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3'%3E%3Ccircle cx='12' cy='12' r='7.5'/%3E%3C/svg%3E");
+    max-width: 540px;
+    margin: 1.5rem 0 2rem;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+  }
+
+  fieldset {
+    display: flex;
+    align-items: center;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    margin-right: 0.6rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  label span {
+    display: block;
+    padding: 0.2rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 400;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  label:hover span {
+    background: var(--surface);
+  }
+
+  input:checked + span {
+    background: var(--accent-dim);
+    color: #dce8df;
+  }
+
+  .status {
+    margin: 1rem 0 0.75rem;
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    color: #dce8df;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(4px, 1.5vw, 8px);
+    aspect-ratio: 1;
+  }
+
+  .small {
+    position: relative;
+    display: grid;
+    grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+    gap: 1px;
+    padding: clamp(3px, 1vw, 6px);
+    background: #2f4236;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    transition: border-color 0.15s ease;
+  }
+
+  .small.target {
+    border-color: var(--accent);
+  }
+
+  .cell {
+    position: relative;
+    min-width: 0;
+    border: 0;
+    border-radius: 3px;
+    background: var(--bg);
+    transition: background 0.15s ease;
+  }
+
+  .cell[aria-disabled='false'] {
+    background: #21352a;
+    cursor: pointer;
+  }
+
+  .cell[aria-disabled='false']:hover {
+    background: var(--accent-dim);
+  }
+
+  .cell.last {
+    background: #33443a;
+  }
+
+  .cell::before,
+  .small::after {
+    position: absolute;
+    inset: 12%;
+  }
+
+  [data-player='1']::before,
+  [data-winner='1']::after {
+    content: '';
+    background: var(--x);
+    mask: var(--mark-x) center / contain no-repeat;
+  }
+
+  [data-player='2']::before,
+  [data-winner='2']::after {
+    content: '';
+    background: var(--o);
+    mask: var(--mark-o) center / contain no-repeat;
+  }
+
+  /* A won board fades behind its winner's mark */
+  .small:is([data-winner='1'], [data-winner='2']) .cell {
+    opacity: 0.25;
+  }
+
+  .small::after {
+    pointer-events: none;
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .action {
+    padding: 0.35rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    font: 400 0.9rem var(--font-sans);
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+
+  .action:hover:enabled {
+    border-color: var(--accent-dim);
+  }
+
+  .action:disabled {
+    color: var(--text-muted);
+    cursor: default;
+  }
+
+  :is(.cell, .action):focus-visible,
+  input:focus-visible + span {
+    outline: 2px solid #dce8df;
+    outline-offset: 1px;
+  }
+
+  .about {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+</style>
